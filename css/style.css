@@ -463,3 +463,14 @@ p { margin: 0; }
 @media(max-width:600px){.world-shell{padding:12px}.interaction-panel{padding:16px;grid-template-columns:1fr;gap:12px}.speaker-card{grid-row:auto;flex-direction:row;justify-content:flex-start;text-align:left;gap:12px}.speaker-portrait{width:60px;height:70px}.speaker-card strong{font-size:17px}.speaker-card span{margin-left:auto}#dialog,#driver-dialog,#animation-controls,[data-driver-skip]{grid-column:1}.interaction-panel h3{font-size:21px}.interaction-panel[data-mode="대화"] #dialog>p:not(.panel-kicker):not(.evidence),.interaction-panel[data-mode="대화"] #driver-dialog>p:not(.panel-kicker):not(.evidence){font-size:20px}.hotspots{background:#ded9be}.pin{min-height:44px}.factoryscape{opacity:.35}}
 /* One offer can use the full dialogue width; multiple offers remain comparable. */
 #dialog:not(:has(.action-offer ~ .action-offer))>.action-offer,#driver-dialog:not(:has(.action-offer ~ .action-offer))>.action-offer{grid-column:1 / -1}
+
+/* Tunnel task: visible materials and cooperation; no clock penalty for reading. */
+.repair-timber-stock,.repair-timber-delivered,.carried-timber{display:none}
+.repair-active:not(.repair-delivered) .repair-timber-stock,.repair-delivered .repair-timber-delivered,.repair-carrying .carried-timber{display:block}
+.repair-installing #player .arm-right{animation:illustration-tool .4s ease-in-out infinite alternate;transform-origin:15px -72px}
+.repair-active:not(.braced) .prop{stroke:#c38643;stroke-width:13}
+.task-checklist{padding:12px 24px;background:#e7e9d8;border-radius:8px;line-height:1.9}
+.task-result{padding:12px;border-left:4px solid #355c57;background:#e8ecd9}
+.evidence-panel{margin:14px 0;padding:12px 16px;border:1px solid #a3997f;border-radius:8px;background:#f4efdf;font-size:15px;grid-column:1 / -1}
+.evidence-panel summary{cursor:pointer;font-weight:700}.evidence-panel p{font-size:15px!important;line-height:1.7}
+#dialog>.task-checklist,#dialog>[data-task],#dialog>.task-result{grid-column:1 / -1}

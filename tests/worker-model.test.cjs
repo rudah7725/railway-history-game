@@ -2,7 +2,9 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const M=require('../js/worker-model.js');
-function complete(s,id){assert.equal(M.choose(s,id),true);assert.equal(M.finish(s),true);assert.equal(M.next(s),true);}
+function repair(s){if(s.scene===1&&s.repair&&!s.repair.verified){M.observe(s,'tunnel');for(const id of ['help','timber','install','verify']){assert.ok(M.taskChoose(s,id));assert.ok(M.finish(s));}}}
+
+function complete(s,id){assert.equal(M.choose(s,id),true);assert.equal(M.finish(s),true);repair(s);assert.equal(M.next(s),true);}
 test('관찰을 반복하거나 순서를 바꾸어도 피로와 일자리는 변하지 않는다',()=>{
  const s=M.create();for(let i=0;i<20;i++){M.observe(s,'lodging');M.observe(s,'tunnel');M.talk(s,'peer');}
  assert.equal(s.fatigue,'아직 일하기 전');assert.equal(s.job,null);assert.equal(s.history.length,0);assert.deepEqual(s.seen[0],['lodging','tunnel']);assert.equal(s.support,true);

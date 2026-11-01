@@ -11,7 +11,7 @@ function report(s,D,entries,reflection){
  '', '선택한 길'];
  s.history.forEach(h=>{const d=h.scene===0?D.jobs[h.id]:h.scene===1?D.responses[h.id]:D.futures[h.id];lines.push(`${h.scene+1}. ${d.name||d.label}`,`기회: ${d.gain}`,`부담: ${d.burden}`);});
  lines.push('', '현장에서 남긴 기록');
- entries.forEach(n=>lines.push(`${n.scene+1}장 · ${n.kind==='talk'?'대화':'관찰'}: ${n.text}`));
+ entries.forEach(n=>lines.push(`${n.scene+1}장 · ${n.kind==='talk'?'대화':n.kind==='action'?'행동':'관찰'}: ${n.text}`));
  lines.push('', '내 생각',reflection.trim()||'(작성하지 않음)', '', '더 확인할 역사 자료');
  D.scenes.forEach(sc=>lines.push(...sc.researchNotes.map(t=>'· '+t)));
  return lines.join('\n');

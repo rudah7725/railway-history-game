@@ -43,3 +43,17 @@ window.RAILWAY_DATA.scenarios.worker.dialogue = function(s,id){
  return s.talked[0].includes('peer')||s.talked[1].includes('peer')?'다시 보니 반갑네. 다음 일감 소식이 오면 서로 알려 주세.':'인사를 늦게 했군. 다음 일감 소식부터 서로 나눠 볼까?';
 };
 window.RAILWAY_DATA.scenarios.worker.observation = function(s,id){const D = window.RAILWAY_DATA.scenarios.worker;if(D.jobs[id]){if(s.scene===1&&id===s.job)return D.jobs[id].problem+' '+(s.stance==='collective'?D.jobs[id].repair:'');if(s.scene===2)return '공사 흔적은 남았지만 이 작업조의 일은 끝나간다. 완성된 선로 위로 열차가 지나간다.';return D.jobs[id].inspect;}if(id==='lodging')return s.scene===2?'짐 꾸러미가 문 앞에 놓여 있다. 이 숙소에 계속 머물 수 있을지는 아직 정해지지 않았다.':'좁은 방에 짐과 젖은 옷이 놓여 있다. 일을 마친 뒤 몸을 쉴 곳도 필요하다.';if(id==='tools')return s.scene===1?'손때 묻은 도구가 멈춰 있다. 다시 집어 들면 일을 계속하겠다는 뜻이 된다.':'삽과 곡괭이, 돌을 다듬는 정이 놓여 있다. 도구를 쓰는 일도 동료에게 배워야 한다.';return s.scene===0?'다른 현장으로 이어지는 길이다. 우선 여기에서 맡을 일을 골라보자.':'현장 밖으로 이어지는 길이다. 떠나면 다음 일자리와 이동할 곳을 새로 알아봐야 한다.';};
+
+// 근거 구분은 연구 완료를 뜻하지 않습니다. 자료 확인 후 sources에 출처를 연결합니다.
+window.RAILWAY_DATA.scenarios.worker.evidence = {
+ status:'게임용 가정 · 사료 조사 중',
+ claim:'이 현장의 인물·대사·보강 수용과 협력 과정은 체험을 위해 구성했습니다.',
+ limitation:'보강 표현은 실제 시공 지침이 아니며, 위험 해소나 이후 채용을 보장하지 않습니다.',
+ question:'당시 터널 작업의 지지 구조, 자재 운반, 작업 중단과 감독·노동자의 역할을 확인할 자료가 필요합니다.'
+};
+window.RAILWAY_DATA.scenarios.worker.repairTask = {
+ timber:{label:'목재를 터널 입구로 옮긴다',result:'목재를 작업 구역 밖의 터널 입구에 가져다 놓았다.'},
+ help:{label:'동료에게 보강 도움을 요청한다',result:'동료: 함께 살펴보세. 준비한 목재가 있으면 같이 작업하겠네.'},
+ install:{label:'동료와 보강 작업에 참여한다',result:'굴착을 멈춘 채 동료와 보강 작업에 참여했다. 지지대가 추가되었다.'},
+ verify:{label:'바뀐 현장을 확인한다',result:'추가된 지지대와 멈춘 굴착을 확인했다. 모든 위험이 사라졌다는 뜻은 아니다.'}
+};

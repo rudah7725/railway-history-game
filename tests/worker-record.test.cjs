@@ -3,6 +3,8 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const R=require('../js/worker-record.js');
 const M=require('../js/worker-model.js');
+function repair(s){if(s.scene===1&&s.repair&&!s.repair.verified){M.observe(s,'tunnel');for(const id of ['help','timber','install','verify']){assert.ok(M.taskChoose(s,id));assert.ok(M.finish(s));}}}
+
 global.window={RAILWAY_DATA:{scenarios:{}}};
 require('../data/scenarios/worker.js');
 const D=window.RAILWAY_DATA.scenarios.worker;
@@ -13,7 +15,7 @@ test('수첩은 같은 문장을 중복하지 않고 달라진 대화와 장면�
 });
 test('기록 내보내기는 실제 경로와 생각을 담고 게임 상태를 바꾸지 않는다',()=>{
  for(const path of [['tunnel','collective','settle'],['mason','ground','home']]){
- const s=M.create();for(const id of path){if(s.scene===2)M.talk(s,'foreman');assert.ok(M.choose(s,id));M.finish(s);M.next(s);}
+ const s=M.create();for(const id of path){if(s.scene===2)M.talk(s,'foreman');assert.ok(M.choose(s,id));M.finish(s);repair(s);M.next(s);}
  const snapshot=JSON.stringify(s),notes=[];R.add(notes,0,'look','lodging','좁은 숙소를 보았다.');
  const text=R.report(s,D,notes,'  내 선택에는 부담도 있다.  ');
  assert.ok(text.includes(D.futures[path[2]].label));assert.ok(text.includes('좁은 숙소를 보았다.'));
