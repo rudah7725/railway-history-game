@@ -6,15 +6,12 @@
   'use strict';
 
   var DATA = window.RAILWAY_DATA;
+  var assetRoot = new URL('../', document.currentScript.src);
+  function asset(path) { return new URL(path, assetRoot).href; }
   var app = document.getElementById('app');
 
-  var state = {
-    roleId: null,
-    sceneIndex: 0,
-    flags: {},     // 선택으로 저장된 상태 (예: job, stance)
-    history: [],   // [{ scene, choice }]
-    chosen: null   // 현재 장면에서 고른 선택지
-  };
+  var state = window.BranchModel.create(null);
+  var roleVisual = null;
 
   /* ---------- 작은 도구 ---------- */
 
@@ -52,6 +49,7 @@
   }
 
   function show(screenName, content) {
+    if (roleVisual) { roleVisual.dispose(); roleVisual = null; }
     app.setAttribute('data-screen', screenName);
     app.replaceChildren(content);
     window.scrollTo(0, 0);
@@ -84,50 +82,83 @@
   /* ---------- 1. 시작 화면 ---------- */
 
   function showStart() {
-    var meta = DATA.meta;
-    show('start', el('section', { class: 'screen start' }, [
-      el('p', { class: 'eyebrow', text: '역할 선택형 역사 체험' }),
-      el('h1', { class: 'title', text: meta.title }),
-      el('p', { class: 'subtitle', text: meta.subtitle }),
-      railDivider(),
-      el('div', { class: 'intro' }, meta.intro.map(function (line) { return el('p', { text: line }); })),
-      draftBadge(),
-      el('button', { class: 'btn btn-primary btn-large', 'data-action': 'start', onclick: showRoles, text: '시작하기' })
+    show('start', el('section', { class: 'screen opening' }, [
+      el('div', { class: 'opening-scene' }, [
+        el('img', { class: 'opening-landscape', src: asset('assets/blender-roles/driver/2.webp'), alt: '', 'aria-hidden': 'true', fetchpriority: 'high' }),
+        el('div', { class: 'opening-copy' }, [
+          el('p', { class: 'opening-era', text: '19세기 영국, 철도가 놓이던 마을' }),
+          el('h1', { class: 'opening-title', 'aria-label': DATA.meta.title }, [el('span', { text: 'Railway' }), el('span', { text: '7가지 관점' })]),
+          el('p', { class: 'opening-line', text: '기차가 들어오는 마을에서 당신의 하루를 시작하세요.' }),
+          el('button', { class: 'btn opening-start', 'data-action': 'start', onclick: showRoles }, ['이야기 시작하기', el('span', { 'aria-hidden': 'true', text: '→' })]),
+          el('p', { class: 'opening-hint', text: '일곱 인물 중 한 명을 골라 보세요.' })
+        ]),
+        el('div', { class: 'opening-cast', 'aria-hidden': 'true' }, ['farmer', 'worker', 'driver'].map(function (role) {
+          return el('img', { class: 'opening-person opening-' + role, src: asset(role==='worker'?'assets/tripo-worker-v1/portrait.webp':'assets/cast-mixamo-v1/'+role+'/portrait.webp'), alt: '', decoding: 'async' });
+        }))
+      ]),
+      el('div', { class: 'opening-bottom' }, [
+        el('ol', { class: 'opening-steps', 'aria-label': '게임 진행 방법' }, [
+          el('li', null, [el('span', { text: '01' }), el('strong', { text: '사람을 만나고' }), el('p', { text: '일터를 둘러보고 이야기를 듣습니다.' })]),
+          el('li', null, [el('span', { text: '02' }), el('strong', { text: '내 길을 고르고' }), el('p', { text: '그 사람의 사정에 맞춰 선택합니다.' })]),
+          el('li', null, [el('span', { text: '03' }), el('strong', { text: '하루를 돌아봅니다' }), el('p', { text: '선택과 생각을 기록으로 남깁니다.' })])
+        ]),
+        el('details', { class: 'opening-about' }, [el('summary', { text: '이 이야기에 관하여' }), el('p', { text: DATA.meta.draftDetail })])
+      ])
     ]));
   }
 
   /* ---------- 2. 역할 선택 화면 ---------- */
 
   function showRoles() {
-    var cards = DATA.roles.map(function (role) {
-      var ready = role.playable && DATA.scenarios[role.id];
-      return el('li', { class: 'role-card' + (ready ? '' : ' is-locked') }, [
-        el('div', { class: 'role-head' }, [
-          el('h3', { text: role.name }),
-          el('span', { class: 'tag ' + (ready ? 'tag-ready' : 'tag-wait'), text: ready ? '플레이 가능' : '준비 중' })
-        ]),
-        el('dl', { class: 'role-info' }, [
-          el('dt', { text: '처한 상황' }), el('dd', { text: role.situation }),
-          el('dt', { text: '주요 고민' }), el('dd', { text: role.concern })
-        ]),
+    var cast = {
+      worker: { name: '톰', place: '철도 공사장', line: '이 공사가 끝나면, 다음 일은 어디서 구하지?', pose: '0/work/008', tone: 'teal' },
+      driver: { name: '엘리스', place: '기관차와 승강장', line: '시간은 맞춰야겠고, 앞은 잘 보이지 않는군.', pose: '0/point/006', tone: 'blue' },
+      manager: { name: '모건', place: '노선 계획실', line: '지도 위의 이 선을 어디로 이어야 할까?', pose: '0/talk/006', tone: 'slate' },
+      factory: { name: '테일러', place: '공장과 화물 마당', line: '먼 곳의 주문까지, 우리 공장이 감당할 수 있을까?', pose: '0/idle/000', tone: 'rust' },
+      farmer: { name: '리', place: '철길 옆 들판', line: '기차가 지나가도 이 밭에서 살아야 하니까.', pose: '0/point/007', tone: 'olive' },
+      coach: { name: '파커', place: '마구간과 역 앞길', line: '기차에서 내린 손님은 누가 집까지 데려다줄까?', pose: '0/talk/004', tone: 'ochre' },
+      shop: { name: '그린', place: '역 앞 작은 가게', line: '새 손님들은 우리 가게에서 무엇을 찾을까?', pose: '0/talk/008', tone: 'wine' }
+    };
+    var cards = DATA.roles.map(function (role, index) {
+      var ready = role.playable && DATA.scenarios[role.id], person = cast[role.id];
+      var scene = role.id === 'worker' ? 'experiments/blender-site-v6/expanded-scene/backgrounds/arrival.webp' : 'assets/blender-roles/' + role.id + '/0.webp';
+      return el('li', { class: 'cast-card tone-' + person.tone }, [
         el('button', {
-          class: 'btn ' + (ready ? 'btn-primary' : 'btn-disabled'),
-          'data-action': 'role',
-          'data-role': role.id,
-          disabled: !ready,
-          'aria-label': role.name + (ready ? ' 역할로 시작하기' : ' (준비 중)'),
-          onclick: ready ? function () { startRole(role.id); } : null,
-          text: ready ? '이 사람으로 시작' : '준비 중'
-        })
+          class: 'cast-pick', 'data-action': 'role', 'data-role': role.id,
+          disabled: !ready, 'aria-label': person.name + ', ' + role.name + ' 역할로 시작하기',
+          onclick: ready ? function () { startRole(role.id); } : null
+        }, [
+          el('div', { class: 'cast-picture', 'aria-hidden': 'true' }, [
+            el('img', { class: 'cast-setting', src: asset(scene), alt: '', decoding: 'async' }),
+            el('span', { class: 'cast-number', text: '0' + (index + 1) }),
+            el('span', { class: 'cast-place', text: person.place }),
+            el('img', { class: 'cast-person', src: asset(role.id==='worker'?'assets/tripo-worker-v1/portrait.webp':'assets/cast-mixamo-v1/'+role.id+'/portrait.webp'), alt: '', decoding: 'async' })
+          ]),
+          el('div', { class: 'cast-copy' }, [
+            el('span', { class: 'cast-job', text: role.name }),
+            el('h3', { text: person.name }),
+            el('p', { class: 'cast-line', text: '“' + person.line + '”' }),
+            el('span', { class: 'cast-enter' }, [ready ? '이 사람의 하루로' : '준비 중', el('span', { 'aria-hidden': 'true', text: '↗' })])
+          ])
+        ])
       ]);
     });
-
-    show('roles', el('section', { class: 'screen roles' }, [
-      el('h2', { text: '누구의 자리에 서 볼까요?' }),
-      el('p', { class: 'lead', text: '같은 철도를 일곱 사람의 자리에서 바라봅니다. 이번 초안에서는 철도 건설 노동자와 기관차 기관사를 플레이할 수 있습니다.' }),
-      el('ul', { class: 'role-grid' }, cards),
-      el('div', { class: 'actions' }, [
-        el('button', { class: 'btn btn-ghost', 'data-action': 'home', onclick: showStart, text: '처음 화면으로' })
+    show('roles', el('section', { class: 'screen roles cast-screen' }, [
+      el('header', { class: 'cast-hero' }, [
+        el('img', { class: 'cast-village', src: asset('assets/blender-roles/driver/2.webp'), alt: '', 'aria-hidden': 'true', fetchpriority: 'high' }),
+        el('div', { class: 'cast-hero-copy' }, [
+          el('p', { class: 'cast-era', text: 'RAILWAY  /  19세기 영국' }),
+          el('h2', { text: '누구의 자리에 서 볼까요?' }),
+          el('p', { text: '기차가 들어오는 마을. 일곱 사람의 하루가 시작됩니다.' })
+        ]),
+        el('span', { class: 'cast-stamp', 'aria-hidden': 'true' }, [el('strong', { text: '7' }), '개의 이야기'])
+      ]),
+      el('div', { class: 'cast-platform' }, [
+        el('div', { class: 'cast-platform-head' }, [
+          el('p', { text: '함께할 사람을 골라 주세요.' }),
+          el('button', { class: 'btn btn-ghost', 'data-action': 'home', onclick: showStart, text: '처음으로' })
+        ]),
+        el('ul', { class: 'cast-grid', 'aria-label': '일곱 인물' }, cards)
       ])
     ]));
   }
@@ -135,11 +166,7 @@
   /* ---------- 3. 장면 ---------- */
 
   function startRole(roleId) {
-    state.roleId = roleId;
-    state.sceneIndex = 0;
-    state.flags = {};
-    state.history = [];
-    state.chosen = null;
+    state = window.BranchModel.create(roleId);
     if (roleId === 'worker') { window.WorkerGame.start(app, DATA.scenarios.worker, showRoles); return; }
     if (roleId === 'driver') { window.DriverGame.start(app, DATA.scenarios.driver, showRoles); return; }
     showScene();
@@ -159,7 +186,7 @@
   function showScene() {
     var scenario = currentScenario();
     var scene = scenario.scenes[state.sceneIndex];
-    state.chosen = null;
+    if (state.phase !== 'explore') return;
 
     var visible = scene.choices.filter(function (c) { return matches(c.showIf); });
     var resultSlot = el('div', { class: 'result-slot' });
@@ -176,46 +203,81 @@
         }, [
           el('span', { class: 'choice-label', text: choice.label }),
           el('span', { class: 'choice-detail', text: choice.detail }),
-          enabled ? null : el('span', { class: 'choice-locked', text: '선택할 수 없음 · ' + choice.lockedReason })
+          enabled ? null : el('span', { class: 'choice-locked', text: '선택할 수 없음 / ' + choice.lockedReason })
         ])
       ]);
     });
 
+    var art = el('div', { class: 'role-scene' });
+    art.className = 'role-scene-host';
+    var noteText = el('p', { class: 'observation-text', 'aria-live': 'polite', text: '물건을 살펴보거나 사람에게 말을 걸어 보세요. 둘 다 둘러본 뒤 결정해도 됩니다.' });
+    var observations = el('section', { class: 'role-observations', 'aria-label': '현장 살펴보기' }, [
+      el('h3', { text: '현장 살펴보기' }),
+      el('div', { class: 'actions' }, scene.observations.map(function (note) {
+        return el('button', { class: 'btn btn-ghost', 'data-observe': note.id, 'aria-pressed': 'false', text: note.title, onclick: function (event) {
+          if (roleVisual && roleVisual.job) return;
+          var button = event.currentTarget;
+          var complete = function () {
+            if (!window.BranchModel.observe(state, scenario, note.id)) return;
+            button.setAttribute('aria-pressed', 'true');
+            noteText.textContent = note.text;
+            setSceneBusy(false);
+          };
+          setSceneBusy(true);
+          roleVisual.play(note.id === 'o0' ? 'left' : 'right', note.id === 'o0' ? 'point' : 'talk', complete);
+        } });
+      })), noteText
+    ]);
     show('scene', el('section', { class: 'screen scene' }, [
       progress(scenario, state.sceneIndex),
       el('p', { class: 'eyebrow' }, [
-        roleById(state.roleId).name + ' · ' + scenario.character
+        roleById(state.roleId).name + ' / ' + scenario.character
       ]),
       el('h2', null, [
         el('span', { class: 'step', text: scene.step }),
         scene.title
       ]),
-      el('p', { class: 'setting', text: '가상 설정 · ' + scenario.setting }),
+      el('p', { class: 'setting', text: scenario.setting }),
+      art,
+      state.history.length ? el('p', { class: 'prior-choice', text: '앞서 고른 길: ' + state.history[state.history.length - 1].choice.label }) : null,
       el('div', { class: 'situation' }, paragraphs(scene.intro)),
+      observations,
       el('p', { class: 'question', text: scene.question }),
       el('ul', { class: 'choices' }, buttons),
-      resultSlot
+      resultSlot,
+      el('details', { class: 'research-note' }, [el('summary', { text: '이 장면과 역사 자료' }), el('p', { text: '창작 시나리오입니다. 이 역할에 연결된 검증된 사료는 아직 없습니다.' }), el('ul', null, scenario.researchNotes.map(function (text) { return el('li', { text: text }); }))]),
+      el('button', { class: 'btn btn-ghost', 'data-action': 'roles', onclick: showRoles, text: '역할 선택으로 돌아가기' })
     ]));
+    roleVisual = new window.RoleBlenderScene(art, state.roleId, state.sceneIndex);
+  }
+
+  function setSceneBusy(busy) {
+    app.querySelectorAll('[data-observe]').forEach(function (b) { b.disabled = busy || state.phase !== 'explore'; });
+    app.querySelectorAll('.choice').forEach(function (b) {
+      var choice = currentScenario().scenes[state.sceneIndex].choices.find(function (c) { return c.id === b.dataset.choice; });
+      b.disabled = busy || state.phase !== 'explore' || !matches(choice.enableIf);
+    });
   }
 
   function choose(choice, button, resultSlot) {
-    if (state.chosen) return;
-    state.chosen = choice;
-
+    if (roleVisual && roleVisual.job) return;
     var scenario = currentScenario();
-    var scene = scenario.scenes[state.sceneIndex];
-    if (choice.set) Object.keys(choice.set).forEach(function (k) { state.flags[k] = choice.set[k]; });
-    state.history.push({ scene: scene, choice: choice });
+    if (!window.BranchModel.choose(state, scenario, choice.id)) return;
+    app.querySelectorAll('[data-observe]').forEach(function (b) { b.disabled = true; });
 
     app.querySelectorAll('.choice').forEach(function (b) {
       b.disabled = true;
       if (b !== button) b.classList.add('is-faded');
     });
     button.classList.add('is-chosen');
+    roleVisual.play(choice.id.endsWith('c0') ? 'right' : 'left', choice.id.endsWith('c0') ? 'talk' : 'point', function () { renderChoice(choice, resultSlot); });
+  }
 
+  function renderChoice(choice, resultSlot) {
+    var scenario = currentScenario();
     var isLast = state.sceneIndex === scenario.scenes.length - 1;
     var card = el('div', { class: 'outcome', 'data-outcome': choice.id }, [
-      el('h3', { text: '선택의 결과' }),
+      el('h3', { text: '그 뒤의 일' }),
       el('p', { class: 'outcome-text', text: choice.result }),
       el('div', { class: 'ledger' }, [
         el('div', { class: 'ledger-col gains' }, [
@@ -230,7 +292,7 @@
       el('button', {
         class: 'btn btn-primary',
         'data-action': 'next',
-        onclick: isLast ? showResult : nextScene,
+        onclick: nextScene,
         text: isLast ? '결과 보기' : '다음 장면으로'
       })
     ]);
@@ -239,8 +301,9 @@
   }
 
   function nextScene() {
-    state.sceneIndex += 1;
-    showScene();
+    var next = window.BranchModel.next(state, currentScenario());
+    if (next === 'ending') showResult();
+    else if (next === 'scene') showScene();
   }
 
   /* ---------- 4. 결과 화면 ---------- */
@@ -262,37 +325,50 @@
 
     var path = el('ol', { class: 'path' }, state.history.map(function (h) {
       return el('li', null, [
-        el('span', { class: 'path-step', text: h.scene.step + ' · ' + h.scene.title }),
+        el('span', { class: 'path-step', text: h.scene.step + ' / ' + h.scene.title }),
         el('strong', { class: 'path-choice', text: h.choice.label }),
         el('span', { class: 'path-result', text: h.choice.result })
       ]);
     }));
 
+    var reflection = el('textarea', { id: 'role-reflection', rows: '4', placeholder: '누가 기회를 얻고, 누가 부담을 떠안았나요?' });
     show('result', el('section', { class: 'screen result' }, [
       progress(scenario, scenario.scenes.length),
-      el('p', { class: 'eyebrow', text: roleById(state.roleId).name + ' · ' + scenario.character }),
+      el('p', { class: 'eyebrow', text: roleById(state.roleId).name + ' / ' + scenario.character }),
       el('h2', { text: '당신이 걸어온 길' }),
       path,
       railDivider(),
       el('div', { class: 'summary-grid' }, [
         el('div', { class: 'summary-box' }, [
-          el('h3', { text: '우선한 가치' }),
+          el('h3', { text: '내가 중요하게 여긴 것' }),
           el('ul', { class: 'chips' }, valueOrder.map(function (v) {
             return el('li', { class: 'chip' }, [v, valueCounts[v] > 1 ? el('span', { class: 'chip-count', text: ' ×' + valueCounts[v] }) : null]);
           }))
         ]),
         el('div', { class: 'summary-box' }, [
-          el('h3', { text: '감수한 부담' }),
+          el('h3', { text: '남은 걱정' }),
           el('ul', { class: 'burden-list' }, burdens.map(function (b) { return el('li', { text: b }); }))
         ])
       ]),
       el('div', { class: 'no-answer' }, [
-        el('h3', { text: '정답은 하나가 아닙니다' }),
+        el('h3', { text: '하루를 돌아보며' }),
         el('div', null, scenario.ending.noSingleAnswer.map(function (t) { return el('p', { text: t }); }))
       ]),
       el('div', { class: 'reflect' }, [
         el('h3', { text: '생각해 볼 질문' }),
         el('ul', null, scenario.ending.questions.map(function (q) { return el('li', { text: q }); }))
+      ]),
+      el('section', { class: 'role-notebook' }, [
+        el('h3', { text: '나의 관찰과 생각' }),
+        el('ul', null, state.observations.map(function (n) { return el('li', { text: (n.scene + 1) + '장 / ' + n.title + ': ' + n.text }); })),
+        state.observations.length ? null : el('p', { text: '이번에는 따로 살펴본 것이 없습니다.' }),
+        el('label', { for: 'role-reflection', text: '내 생각 기록하기' }), reflection,
+        el('p', { text: '다른 화면으로 이동하면 기록이 초기화됩니다. 보관하려면 아래에서 내려받으세요.' }),
+        el('button', { class: 'btn btn-primary', 'data-action': 'download', text: '선택과 생각 내려받기 (.txt)', onclick: function () {
+          var url = URL.createObjectURL(new Blob(['\ufeff' + window.BranchModel.report(state, scenario, reflection.value)], { type: 'text/plain;charset=utf-8' }));
+          var link = el('a', { href: url, download: 'railway-' + state.roleId + '-record.txt' });
+          document.body.appendChild(link); link.click(); link.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        } })
       ]),
       el('div', { class: 'actions' }, [
         el('button', { class: 'btn btn-primary', 'data-action': 'restart', onclick: function () { startRole(state.roleId); }, text: '다시 시작하기' }),

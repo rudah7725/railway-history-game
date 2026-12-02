@@ -1,0 +1,71 @@
+/* Role selection: a railway village and seven illustrated character cards. */
+.page:has([data-screen="roles"]) { max-width: 1440px; padding: 24px; }
+.cast-screen { padding:0; overflow:hidden; background:#e9e1cc; border:1px solid #8c896e; border-radius:16px; }
+.cast-hero { position:relative; isolation:isolate; min-height:290px; display:flex; align-items:center; padding:44px 48px; overflow:hidden; background:#223c34; color:#fff7e2; }
+.cast-village { position:absolute; z-index:-2; inset:0; width:100%; height:100%; object-fit:cover; object-position:center 43%; }
+.cast-hero::before { content:""; position:absolute; z-index:-1; inset:0; background:linear-gradient(90deg,rgba(19,43,35,.96) 0%,rgba(19,43,35,.87) 35%,rgba(19,43,35,.26) 73%,rgba(19,43,35,.12)); }
+.cast-hero::after { content:""; position:absolute; bottom:0; left:0; right:0; height:10px; border-block:2px solid #c5ae72; background:repeating-linear-gradient(90deg,transparent 0 17px,#c5ae72 17px 21px,transparent 21px 34px); opacity:.75; }
+.cast-hero-copy { position:relative; max-width:620px; }
+.cast-era { font-size:12px; letter-spacing:.14em; font-weight:700; color:#e2cc92; margin-bottom:20px; }
+.cast-hero h2 { font-size:clamp(27px,3.4vw,46px); letter-spacing:-.04em; text-wrap:balance; margin-bottom:16px; }
+.cast-hero-copy>p:last-child { color:#e6e5d4; font-size:16px; max-width:32em; }
+.cast-stamp { display:flex; flex-direction:column; align-items:center; justify-content:center; position:absolute; right:40px; bottom:30px; width:94px; height:112px; color:#fff4cd; background:#233e36dc; border:1px solid #d1ba7c; border-radius:48px 48px 6px 6px; font-size:12px; }
+.cast-stamp strong { font-family:Georgia,serif; font-size:54px; line-height:1.1; font-weight:400; }
+.cast-platform { padding:24px 30px 32px; background:linear-gradient(#e9e1cc,#eee7d6); }
+.cast-platform-head { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:20px; color:#4a5144; font-size:15px; }
+.cast-platform-head .btn { min-height:44px; font-size:13px; padding:6px 14px; border:1px solid #a49c82; }
+.cast-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); list-style:none; padding:0; margin:0; gap:18px; }
+.cast-card { min-width:0; --cast-accent:#315a50; }
+.cast-pick { display:flex; flex-direction:column; width:100%; height:100%; padding:0; border:1px solid #bcb49c; border-radius:10px; overflow:hidden; color:#293b32; background:#faf5e7; font:inherit; text-align:left; cursor:pointer; box-shadow:0 4px 9px #2a3b3010; transition:transform .18s ease,border-color .18s,box-shadow .18s; }
+.cast-pick:hover { transform:translateY(-5px); border-color:var(--cast-accent); box-shadow:0 12px 24px #2a3b3026; }
+.cast-pick:focus-visible { outline:3px solid #9b6b1e; outline-offset:4px; }
+.cast-pick:disabled { filter:grayscale(1); cursor:not-allowed; }
+.cast-picture { position:relative; isolation:isolate; width:100%; height:185px; overflow:hidden; background:#94a38c; }
+.cast-setting { position:absolute; inset:0; z-index:0; width:100%; height:100%; object-fit:cover; object-position:50% 42%; filter:saturate(.7) brightness(.83); }
+.cast-picture::after { content:""; position:absolute; z-index:1; inset:0; background:linear-gradient(0deg,#263b32a6,transparent 80%); }
+.cast-person { position:absolute; z-index:2; width:230px; height:230px; object-fit:contain; bottom:-38px; right:-25px; filter:drop-shadow(4px 7px 3px #1b281b50); transition:transform .2s ease; }
+.cast-pick:hover .cast-person { transform:translateY(-3px); }
+.cast-number { position:absolute; z-index:3; top:14px; left:14px; font-family:Georgia,serif; color:#fff4d6; border-bottom:1px solid #e8d8ab; font-size:22px; line-height:1.3; }
+.cast-place { position:absolute; left:14px; bottom:15px; z-index:3; max-width:95px; font-size:12px; color:#fff4dc; text-shadow:0 1px 3px #19281b; }
+.cast-copy { display:flex; flex-direction:column; flex:1; padding:18px 18px 0; width:100%; }
+.cast-job { font-size:12px; font-weight:700; color:var(--cast-accent); margin-bottom:6px; }
+.cast-copy h3 { font-size:25px; letter-spacing:-.04em; }
+.cast-line { color:#655e4d; font-family:var(--serif); font-size:14px; line-height:1.8; margin:10px 0 18px; flex:1; }
+.cast-enter { display:flex; justify-content:space-between; align-items:center; gap:8px; border-top:1px solid #dad1bb; color:var(--cast-accent); font-size:13px; font-weight:700; padding:13px 0; }
+.cast-enter>span { font-size:20px; }
+.tone-blue { --cast-accent:#3b566e; }.tone-slate { --cast-accent:#4c5657; }.tone-rust { --cast-accent:#89533b; }.tone-olive { --cast-accent:#5f6a3d; }.tone-ochre { --cast-accent:#826030; }.tone-wine { --cast-accent:#794854; }
+.tone-blue .cast-person { filter:saturate(.85) drop-shadow(4px 7px 3px #1b281b50); }
+.tone-slate .cast-person { filter:saturate(.45) drop-shadow(4px 7px 3px #1b281b50); }
+.tone-rust .cast-person { filter:sepia(.55) drop-shadow(4px 7px 3px #1b281b50); }
+.tone-olive .cast-person { filter:saturate(.8) drop-shadow(4px 7px 3px #1b281b50); }
+.tone-ochre .cast-person { filter:sepia(.7) drop-shadow(4px 7px 3px #1b281b50); }
+.tone-wine .cast-person { filter:saturate(.9) drop-shadow(4px 7px 3px #1b281b50); }
+@media(max-width:1050px) { .cast-grid{grid-template-columns:repeat(3,minmax(0,1fr));}.cast-hero{padding:36px;}.cast-hero-copy{max-width:70%;}.cast-person{right:-8px;} }
+@media(max-width:730px) { .page:has([data-screen="roles"]){padding:12px;}.cast-hero{padding:28px 24px;min-height:250px;}.cast-hero-copy{max-width:100%;}.cast-hero-copy>p:last-child{max-width:24em;}.cast-stamp{display:none;}.cast-platform{padding:18px 16px 24px;}.cast-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}.cast-picture{height:155px;}.cast-person{width:195px;height:195px;right:-30px;bottom:-32px;}.cast-copy{padding:14px 12px 0;}.cast-line{font-size:13px;}.cast-place{font-size:10px;max-width:60px;left:10px;}.cast-number{top:10px;left:10px;}.cast-job{font-size:11px;}.cast-enter{font-size:12px;} }
+@media(max-width:360px) { .cast-grid{grid-template-columns:1fr;}.cast-picture{height:190px;}.cast-person{width:240px;height:240px;right:10px;bottom:-40px;}.cast-place{max-width:none;font-size:13px;}.cast-line{font-size:15px;} }
+@media(prefers-reduced-motion:reduce) { .cast-pick,.cast-person{transition:none;}.cast-pick:hover,.cast-pick:hover .cast-person{transform:none;} }
+
+/* Newly rendered costume studies; keep the actual material colors. */
+.cast-person,.tone-blue .cast-person,.tone-slate .cast-person,.tone-rust .cast-person,.tone-olive .cast-person,.tone-ochre .cast-person,.tone-wine .cast-person { filter:drop-shadow(4px 7px 3px #1b281b50); width:210px;height:250px;bottom:-38px;right:-8px; }
+.page:has([data-screen="start"]){max-width:1440px;padding:24px;}
+.opening{padding:0;overflow:hidden;border-radius:16px;border:1px solid #8c896e;background:#203c33;}
+.opening-scene{position:relative;isolation:isolate;min-height:590px;overflow:hidden;display:flex;align-items:center;padding:56px 56px 48px;background:#233d34;}
+.opening-landscape{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;z-index:-3;filter:saturate(.65);}
+.opening-scene::before{content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(90deg,#102d26f5 0%,#16372ae0 35%,#19372c66 80%),linear-gradient(0deg,#102d26bb,transparent 40%);}
+.opening-copy{position:relative;z-index:3;max-width:55%;color:#fff4d6;}
+.opening-era{font-size:13px;letter-spacing:.08em;color:#e2c994;margin-bottom:24px;}
+.opening-title{display:flex;flex-direction:column;gap:10px;line-height:1.1;margin-bottom:24px;}
+.opening-title>span:first-child{font:normal clamp(64px,8vw,116px)/1 Georgia,serif;letter-spacing:-.055em;}
+.opening-title>span:last-child{font-size:clamp(28px,3vw,44px);font-weight:400;}
+.opening-line{font-size:17px;line-height:1.9;max-width:24em;color:#eee8d7;}
+.opening-start{display:flex;gap:36px;background:#ead39e;color:#213b31;border:1px solid #f4e2bd;margin-top:34px;font-size:18px;box-shadow:0 6px 20px #0003;}
+.opening-start:hover{background:#ffebbd;}.opening-start>span{font-size:25px;font-weight:400;}.opening-hint{font-size:12px;color:#d4d7c7;margin-top:12px;}
+.opening-cast{position:absolute;right:2%;bottom:-14%;width:52%;height:100%;pointer-events:none;}
+.opening-person{position:absolute;bottom:0;object-fit:contain;width:65%;height:100%;filter:drop-shadow(8px 14px 6px #132b2855);}
+.opening-worker{z-index:3;left:15%;height:104%;}.opening-farmer{z-index:1;left:-16%;height:91%;}.opening-driver{z-index:2;right:-14%;height:96%;}
+.opening-bottom{background:#f4eddb;padding:28px 40px 20px;border-top:2px solid #c7ae77;}
+.opening-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px;}
+.opening-steps li{position:relative;padding-left:38px;}.opening-steps li>span{position:absolute;left:0;top:0;color:#9b7939;font:20px Georgia,serif;}.opening-steps strong{font-family:var(--serif);font-size:17px;color:#2d493c;}.opening-steps p{font-size:13px;color:#6c6450;margin-top:5px;}
+.opening-about{border-top:1px solid #d7cdb6;padding-top:14px;margin-top:22px;font-size:12px;color:#70644d;}.opening-about summary{cursor:pointer;}.opening-about p{max-width:64em;margin-top:8px;}
+@media(max-width:850px){.opening-scene{padding:36px;min-height:540px;}.opening-copy{max-width:65%;}.opening-cast{right:-8%;width:58%;opacity:.85;}.opening-bottom{padding:24px;}.opening-steps{gap:16px;}}
+@media(max-width:600px){.page:has([data-screen="start"]){padding:12px;}.opening-scene{display:block;min-height:660px;padding:30px 24px;}.opening-copy{max-width:100%;}.opening-title>span:first-child{font-size:76px;}.opening-title>span:last-child{font-size:30px;}.opening-era{font-size:11px;margin-bottom:20px;}.opening-line{font-size:14px;max-width:21em;}.opening-start{font-size:16px;margin-top:24px;min-height:50px;}.opening-cast{height:290px;bottom:-24px;right:2%;width:96%;opacity:1;}.opening-person{height:100%;}.opening-worker{height:106%;}.opening-farmer{height:93%;}.opening-driver{height:98%;}.opening-bottom{padding:24px 20px 18px;}.opening-steps{grid-template-columns:1fr;gap:20px;}.cast-person,.tone-blue .cast-person,.tone-slate .cast-person,.tone-rust .cast-person,.tone-olive .cast-person,.tone-ochre .cast-person,.tone-wine .cast-person{width:165px;height:205px;right:-21px;bottom:-32px;}}

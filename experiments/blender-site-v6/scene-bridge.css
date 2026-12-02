@@ -1,0 +1,21 @@
+.prototype-note{max-width:1100px;margin:12px auto;padding:12px 18px;background:#fff4d9;border:1px solid #c6ad71;border-radius:8px;line-height:1.6;font-size:14px}.prototype-note a{margin-left:12px}
+.blender-layer{position:relative;width:100%;aspect-ratio:3/2;overflow:hidden;background:#d6cbb4}.blender-background{display:block;width:100%;height:100%;object-fit:cover}.blender-layer~.site-art{position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none}.blender-person{position:absolute;width:11%;transform:translate(-50%,-84%);pointer-events:none;z-index:3}.blender-person img{display:block;width:100%;height:auto}.blender-person span{position:absolute;top:89%;left:50%;transform:translateX(-50%);font-size:clamp(8px,1.2vw,13px);font-weight:700;white-space:nowrap;background:#fff9e9dd;border-radius:4px;padding:2px 5px}.hero{z-index:5}.foreman img{filter:hue-rotate(120deg) saturate(.65)}.peer img{filter:sepia(.35) hue-rotate(330deg)}.blender-dusk{position:absolute;inset:0;background:#754a6550;opacity:0;pointer-events:none}.blender-layer[data-scene="1"] .blender-dusk{opacity:1}.blender-warning,.blender-brace{display:none;position:absolute;transform:translate(-50%,-50%);padding:5px 8px;border-radius:6px;font-weight:bold;z-index:6;font-size:clamp(10px,1.5vw,16px)}.blender-warning{background:#a84022;color:white}.danger .blender-warning{display:block;animation:warningPulse 1s ease-in-out infinite alternate}.blender-brace{background:#e6c97c;color:#3a392a}.braced .blender-brace{display:block}.blender-layer.departed .foreman{opacity:.65}.travel-control{display:flex;align-items:center;justify-content:space-between;padding:10px;background:#efe7d0}.travel-control[hidden]{display:none}.world-shell .stage:has(.blender-layer){position:relative;aspect-ratio:auto}.stage:has(.blender-layer) .hotspots{z-index:10}.stage:has(.blender-layer) .pin{font-size:12px;padding:5px 8px;min-height:32px;background:#fff9e9ed}.stage:has(.blender-layer) .pin.selected{background:#285e50;color:white}.scene-traveling .pin,.scene-traveling #wayfinding button,.scene-traveling #dialog button{pointer-events:none;opacity:.55}.reduced .blender-warning{animation:none}.blender-layer~.site-art *{animation:none!important}
+@keyframes warningPulse{to{opacity:.6}}
+@media(max-width:650px){.stage:has(.blender-layer) .hotspots{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:8px;gap:6px}.stage:has(.blender-layer) .pin{position:static;transform:none;min-height:44px;left:auto!important;top:auto!important;font-size:13px}.prototype-note{margin:8px;font-size:12px}.interaction-panel p{font-size:18px!important}}
+
+/* Depth-sorted transparent building layers and eight-direction actors. */
+.blender-layer{isolation:isolate;z-index:0}
+.blender-person{transform:translate(-50%,calc(0% - var(--sprite-anchor,84%)))}
+.blender-occluder{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.blender-occluder[hidden]{display:none}
+.train-occluder{z-index:1000}
+.blender-dusk{z-index:1100}
+.blender-warning,.blender-brace{z-index:1200}
+
+/* Keep full names and touch targets off the actors and buildings. */
+.stage:has(.blender-layer) .hotspots{position:relative;inset:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:10px;gap:8px;background:#f3ebd8}
+.stage:has(.blender-layer) .pin{position:static;transform:none;left:auto!important;top:auto!important;min-height:44px;font-size:14px;white-space:normal}
+.stage:has(.blender-layer) .pin:focus-visible{outline:3px solid #285e50;outline-offset:2px}
+.scene-marker{position:absolute;z-index:1250;transform:translate(-50%,-50%);width:22px;height:22px;border:1px solid #6a6149;border-radius:50%;background:#fff9e9e8;color:#393a2e;display:grid;place-items:center;font:bold 12px sans-serif;pointer-events:none}
+.scene-marker.selected{background:#285e50;color:white;border-color:white}
+@media(max-width:650px){.stage:has(.blender-layer) .hotspots{grid-template-columns:repeat(2,minmax(0,1fr))}.stage:has(.blender-layer) .pin{font-size:13px}.scene-marker{width:18px;height:18px;font-size:10px}}

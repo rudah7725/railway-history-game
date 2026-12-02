@@ -1,0 +1,34 @@
+/* Six role environments rendered in Blender, composed with directional actor frames. */
+.role-blender { margin: 18px 0; border: 1px solid #b5a27f; border-radius: 12px; overflow: hidden; background: #eee4cf; }
+.rb-stage { position: relative; aspect-ratio: 8 / 5; overflow: hidden; isolation: isolate; }
+.rb-background { display: block; width: 100%; height: 100%; object-fit: cover; }
+.rb-actor { position: absolute; width: 12%; transform: translate(-50%,-82.0844%); pointer-events:none; }
+.rb-actor img { display: block; width: 100%; }
+.rb-actor span { position:absolute; top:88%; left:50%; transform:translateX(-50%); background:#fff8e8e8; border-radius:4px; padding:2px 5px; white-space:nowrap; font-size:clamp(9px,1.2vw,13px); }
+.rb-npc { z-index:2; filter:sepia(.25); }
+.rb-hero { z-index:3; }
+.rb-marker { position:absolute; transform:translate(-50%,20%); background:#fff9e7; color:#343d32; border:1px solid #687460; border-radius:50%; width:20px; height:20px; text-align:center; font:bold 12px/20px sans-serif; z-index:4; }
+.rb-controls { display:flex; flex-wrap:wrap; align-items:center; gap:12px; padding:12px; font-size:14px; }
+.rb-controls [role=status] { flex:1; min-width:140px; }
+.rb-controls button[hidden] { display:none; }
+.rb-atmosphere { position:absolute; inset:0; pointer-events:none; z-index:1; }
+.rb-fog .rb-atmosphere { background:linear-gradient(90deg,transparent,#ecf0e577,transparent); background-size:200% 100%; animation:rb-mist 8s linear infinite; }
+.rb-reduced .rb-atmosphere { animation:none; }
+@keyframes rb-mist { to { background-position:200% 0; } }
+.driver-stage:has(.role-blender) { aspect-ratio:auto; }
+.driver-stage:has(.role-blender) > .site-art { display:none; }
+.driver-stage:has(.role-blender) .hotspots { position:relative; inset:auto; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; padding:10px; }
+.driver-stage:has(.role-blender) .pin { position:static; transform:none; min-height:44px; font-size:14px; white-space:normal; }
+@media(max-width:650px){.driver-stage:has(.role-blender) .hotspots{grid-template-columns:repeat(2,minmax(0,1fr));}.rb-controls{font-size:13px}.rb-controls .btn{padding:8px}}
+@media(prefers-reduced-motion:reduce){.rb-atmosphere{animation:none!important}}
+
+/* Use the available desktop width; retain readable narrative line lengths. */
+.page:has([data-screen="scene"]),.page:has([data-screen="worker"]),.page:has([data-screen="driver"]){max-width:1800px;width:100%;box-sizing:border-box;}
+.stage-column{max-width:none;}
+.screen.scene > .situation,.screen.scene > .question,.screen.scene > .choices,.screen.scene > .role-observations,.screen.scene > .research-note,.screen.scene > .result-slot{max-width:1000px;margin-left:auto;margin-right:auto;}
+.prototype-note{max-width:1740px;}
+/* Keep labels clear of feet and numbered destinations, especially on phones. */
+.rb-actor span{top:-12%;}
+@media(max-width:650px){.rb-npc span{display:none;}.rb-hero span{font-size:9px;}.rb-marker{width:17px;height:17px;font-size:10px;line-height:17px;}}
+
+.motion-body{display:block;width:100%;height:auto}.motion-body[hidden],.rb-actor img[hidden],.blender-person img[hidden]{display:none}
